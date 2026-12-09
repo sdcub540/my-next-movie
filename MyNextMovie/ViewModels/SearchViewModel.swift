@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 /// A class only because SwiftUI's @Observable requires one.
+@MainActor
 @Observable
 final class SearchViewModel {
     var query = ""

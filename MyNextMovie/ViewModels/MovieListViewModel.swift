@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 /// A class only because SwiftUI's @Observable requires one.
+@MainActor
 @Observable
 final class MovieListViewModel {
     private(set) var state = LoadState.idle

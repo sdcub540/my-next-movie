@@ -19,6 +19,15 @@ private struct RootView: View {
             Tab("Search", systemImage: symbolNameSearch, role: .search) {
                 SearchView(viewModel: SearchViewModel(searchMovies: searchTMDBMovies))
             }
+            Tab("Cinemas", systemImage: "map.fill") {
+                CinemaMapView()
+            }
+            Tab("Saved", systemImage: "bookmark") {
+                SavedMoviesView()
+            }
+            Tab("Account", systemImage: "person.crop.circle") {
+                AccountView()
+            }
         }
     }
 }

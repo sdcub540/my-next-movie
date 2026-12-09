@@ -87,19 +87,22 @@ func genreSymbolName(_ genreId: Int) -> String {
 
 /// Genre ids of the movie that TMDB knows, in the original order.
 func knownGenreIds(_ movie: Movie) -> [Int] {
-    var known: [Int] = []
+    var knownIds: [Int] = []
     for genreId in movie.genreIds {
         if positionInGenreTable(genreId) != genreNotInTable {
-            known.append(genreId)
+            knownIds.append(genreId)
         }
     }
-    return known
+    return knownIds
 }
 
 /// First genre of the movie that TMDB knows, `noGenreId` when there is none.
 func mainGenreId(_ movie: Movie) -> Int {
-    let known = knownGenreIds(movie)
-    return known.isEmpty ? noGenreId : known[0]
+    let knownIds = knownGenreIds(movie)
+    if knownIds.isEmpty {
+        return noGenreId
+    }
+    return knownIds[0]
 }
 
 /// "1999 · Action"
@@ -110,9 +113,9 @@ func movieSubtitle(_ movie: Movie) -> String {
     if !year.isEmpty {
         parts.append(year)
     }
-    let genre = genreName(mainGenreId(movie))
-    if genre != unknownGenreName {
-        parts.append(genre)
+    let genreId = mainGenreId(movie)
+    if genreId != noGenreId {
+        parts.append(genreName(genreId))
     }
     return parts.joined(separator: textSeparator)
 }

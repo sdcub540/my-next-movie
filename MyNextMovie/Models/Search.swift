@@ -5,7 +5,6 @@ import Foundation
 func filterMovies(_ movies: [Movie], query: String, genreId: Int) -> [Movie] {
     let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
     var matchingMovies: [Movie] = []
-
     for movie in movies {
         if genreId != noGenreId && !movie.genreIds.contains(genreId) {
             continue
@@ -15,7 +14,6 @@ func filterMovies(_ movies: [Movie], query: String, genreId: Int) -> [Movie] {
         }
         matchingMovies.append(movie)
     }
-
     return matchingMovies
 }
 

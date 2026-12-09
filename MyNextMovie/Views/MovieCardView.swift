@@ -19,8 +19,7 @@ struct MovieCardView: View {
     private var poster: some View {
         PosterView(movie: movie)
             .overlay(alignment: .topTrailing) {
-                RatingBadge(movie: movie)
-                    .padding(spacingSmall)
+                RatingBadge(movie: movie).padding(spacingSmall)
             }
             .shadow(color: cardShadowColor, radius: cardShadowRadius, y: cardShadowOffset)
     }
@@ -39,7 +38,9 @@ struct MovieCardView: View {
 }
 
 #Preview {
-    MovieCardView(movie: sampleMovies[0])
-        .frame(width: 170)
-        .padding()
+    PopularMoviesPreview { movies in
+        MovieCardView(movie: movies[0])
+            .frame(width: 170)
+            .padding()
+    }
 }

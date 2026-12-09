@@ -29,6 +29,9 @@ struct Movie: Identifiable, Hashable, Codable {
 
 /// "1999-03-31" -> "1999", empty when the date is unknown.
 func releaseYear(_ movie: Movie) -> String {
+    if movie.releaseDate.count < releaseYearLength {
+        return ""
+    }
     return String(movie.releaseDate.prefix(releaseYearLength))
 }
 
@@ -45,11 +48,10 @@ func ratingWithStar(_ movie: Movie) -> String {
 /// "2014 · ★ 8.4", or "★ 8.4" when the release date is unknown.
 func yearAndRating(_ movie: Movie) -> String {
     let year = releaseYear(movie)
-    let rating = ratingWithStar(movie)
     if year.isEmpty {
-        return rating
+        return ratingWithStar(movie)
     }
-    return year + textSeparator + rating
+    return year + textSeparator + ratingWithStar(movie)
 }
 
 /// Poster address on the TMDB image server, nil when the movie has no poster.

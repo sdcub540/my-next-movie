@@ -19,12 +19,10 @@ final class SearchViewModel {
 
     func search() async {
         let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
-
         if trimmedQuery.isEmpty && selectedGenreId == noGenreId {
             state = .idle
             return
         }
-
         state = .loading
         do {
             movies = try await searchMovies(trimmedQuery, selectedGenreId)
@@ -37,6 +35,10 @@ final class SearchViewModel {
 
     /// Selects the genre, or clears the selection when the genre is already selected.
     func toggleGenre(_ genreId: Int) {
-        selectedGenreId = selectedGenreId == genreId ? noGenreId : genreId
+        if selectedGenreId == genreId {
+            selectedGenreId = noGenreId
+        } else {
+            selectedGenreId = genreId
+        }
     }
 }

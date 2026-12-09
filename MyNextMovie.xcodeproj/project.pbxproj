@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A10000000000000000007001 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000007003 /* Supabase */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,6 +51,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000007001 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +120,7 @@
 			);
 			name = MyNextMovie;
 			packageProductDependencies = (
+				A10000000000000000007003 /* Supabase */,
 			);
 			productName = MyNextMovie;
 			productReference = A1000000000000000000F001 /* MyNextMovie.app */;
@@ -173,6 +176,9 @@
 			);
 			mainGroup = A1000000000000000000D001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A10000000000000000007002 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A1000000000000000000D002 /* Products */;
 			projectDirPath = "";
@@ -323,6 +329,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A10000000000000000007002 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 2.49.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000007003 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000007002 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }

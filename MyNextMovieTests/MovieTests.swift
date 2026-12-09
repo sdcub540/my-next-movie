@@ -30,8 +30,10 @@ struct MovieTests {
     }
 
     @Test func yearAndRatingLeavesOutUnknownYear() {
-        #expect(yearAndRating(makeMovie(releaseDate: "2014-11-05", voteAverage: 8.4)) == "2014 · ★ 8.4")
-        #expect(yearAndRating(makeMovie(releaseDate: "", voteAverage: 8.4)) == "★ 8.4")
+        let movieFrom2014 = makeMovie(releaseDate: "2014-11-05", voteAverage: 8.4)
+        let movieWithoutDate = makeMovie(releaseDate: "", voteAverage: 8.4)
+        #expect(yearAndRating(movieFrom2014) == "2014 · ★ 8.4")
+        #expect(yearAndRating(movieWithoutDate) == "★ 8.4")
     }
 
     @Test func posterURLUsesTMDBImageHost() {
@@ -54,9 +56,9 @@ struct MovieTests {
     }
 
     @Test func subtitleLeavesOutMissingParts() {
-        #expect(movieSubtitle(makeMovie(releaseDate: "", genreIds: [genreIdScienceFiction])) == "Science Fiction")
-        #expect(movieSubtitle(makeMovie(releaseDate: "1999-03-31", genreIds: [])) == "1999")
-        #expect(movieSubtitle(makeMovie(releaseDate: "", genreIds: [])) == "")
+        #expect(movieSubtitle(makeMovie(genreIds: [genreIdScienceFiction])) == "Science Fiction")
+        #expect(movieSubtitle(makeMovie(releaseDate: "1999-03-31")) == "1999")
+        #expect(movieSubtitle(makeMovie()) == "")
     }
 }
 
@@ -93,11 +95,11 @@ struct GenreTests {
     }
 
     @Test func mainGenreIdIsFirstKnownGenre() {
-        let movieWithMixedGenres = makeMovie(genreIds: [genreIdUnknownToTMDB, genreIdScienceFiction, genreIdAction])
-        #expect(mainGenreId(movieWithMixedGenres) == genreIdScienceFiction)
-
-        let movieWithOnlyUnknown = makeMovie(genreIds: [genreIdUnknownToTMDB])
-        #expect(mainGenreId(movieWithOnlyUnknown) == noGenreId)
+        let movieWithUnknownFirst = makeMovie(
+            genreIds: [genreIdUnknownToTMDB, genreIdScienceFiction, genreIdAction]
+        )
+        #expect(mainGenreId(movieWithUnknownFirst) == genreIdScienceFiction)
+        #expect(mainGenreId(makeMovie(genreIds: [genreIdUnknownToTMDB])) == noGenreId)
     }
 }
 

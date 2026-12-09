@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// How long to wait after the last keystroke before searching.
@@ -9,9 +10,13 @@ private let searchInputKeySeparator = "|"
 
 struct SearchView: View {
     @State private var viewModel: SearchViewModel
+    private let loadDetails: MovieDetailsLoader
 
-    init(viewModel: SearchViewModel) {
+    @Environment(\.modelContext) private var modelContext
+
+    init(viewModel: SearchViewModel, loadDetails: @escaping MovieDetailsLoader) {
         _viewModel = State(initialValue: viewModel)
+        self.loadDetails = loadDetails
     }
 
     var body: some View {
@@ -22,7 +27,10 @@ struct SearchView: View {
             }
             .navigationTitle("Search")
             .searchable(text: $viewModel.query, prompt: "Title or keyword")
-            .navigationDestination(for: Movie.self) { movie in MovieDetailView(movie: movie) }
+            .onSubmit(of: .search, recordSubmittedSearch)
+            .navigationDestination(for: Movie.self) { movie in
+                MovieDetailView(movie: movie, loadDetails: loadDetails)
+            }
             .task(id: searchInputKey(viewModel.query, viewModel.selectedGenreId)) {
                 await searchAfterPause()
             }
@@ -37,11 +45,7 @@ struct SearchView: View {
     private var content: some View {
         switch viewModel.state {
         case .idle:
-            ContentUnavailableView(
-                "Find a movie",
-                systemImage: symbolNameSearch,
-                description: Text("Search by title or keyword, or pick a genre.")
-            )
+            SearchStartView(selectQuery: selectQuery)
         case .loading:
             ProgressView()
         case .loaded:
@@ -51,6 +55,17 @@ struct SearchView: View {
                 Task { await viewModel.search() }
             }
         }
+    }
+
+    /// Records the search when the user taps Search (Return), not after every letter.
+    private func recordSubmittedSearch() {
+        recordSearch(modelContext, query: viewModel.query, now: Date.now)
+    }
+
+    /// Puts a query from the history into the search field and records it again.
+    private func selectQuery(_ query: String) {
+        viewModel.query = query
+        recordSearch(modelContext, query: query, now: Date.now)
     }
 
     /// Waits until the user stops typing. Every keystroke cancels the previous wait.
@@ -68,6 +83,57 @@ private func searchInputKey(_ query: String, _ selectedGenreId: Int) -> String {
     return String(selectedGenreId) + searchInputKeySeparator + query
 }
 
+/// Recent searches before the user types, or a hint when there are none.
+/// Tapping a search puts it into the search field.
+private struct SearchStartView: View {
+    let selectQuery: (String) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \SearchHistoryEntry.searchedAt, order: .reverse)
+    private var historyEntries: [SearchHistoryEntry]
+
+    @ViewBuilder
+    var body: some View {
+        if historyEntries.isEmpty {
+            ContentUnavailableView(
+                "Find a movie",
+                systemImage: symbolNameSearch,
+                description: Text("Search by title or keyword, or pick a genre.")
+            )
+        } else {
+            historyList
+        }
+    }
+
+    private var historyList: some View {
+        List {
+            Section {
+                ForEach(historyEntries.prefix(maxSearchHistoryCount)) { historyRow($0) }
+            } header: {
+                sectionHeader
+            }
+        }
+        .listStyle(.plain)
+    }
+
+    private var sectionHeader: some View {
+        HStack {
+            Text("Recent Searches")
+            Spacer()
+            Button("Clear") { clearSearchHistory(modelContext) }
+        }
+    }
+
+    private func historyRow(_ entry: SearchHistoryEntry) -> some View {
+        Button {
+            selectQuery(entry.query)
+        } label: {
+            Label(entry.query, systemImage: symbolNameRecentSearch)
+        }
+        .foregroundStyle(.primary)
+    }
+}
+
 /// Every genre from `genreTable` as a chip in one row that scrolls sideways.
 /// Tapping a chip selects its genre, tapping it again clears the selection.
 private struct GenreFilter: View {
@@ -77,9 +143,7 @@ private struct GenreFilter: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: spacingSmall) {
-                ForEach(genreTable) { genre in
-                    genreFilterChip(genre.id)
-                }
+                ForEach(genreTable) { genre in genreFilterChip(genre.id) }
             }
             .padding(.horizontal)
             .padding(.vertical, spacingSmall)
@@ -106,10 +170,8 @@ private struct SearchResults: View {
         if movies.isEmpty {
             ContentUnavailableView.search(text: query)
         } else {
-            List(movies) { movie in
-                SearchResultRow(movie: movie)
-            }
-            .listStyle(.plain)
+            List(movies) { movie in SearchResultRow(movie: movie) }
+                .listStyle(.plain)
         }
     }
 }
@@ -150,5 +212,9 @@ private struct SearchResultRow: View {
 }
 
 #Preview {
-    SearchView(viewModel: SearchViewModel(searchMovies: searchSampleMovies))
+    SearchView(
+        viewModel: SearchViewModel(searchMovies: searchTMDBMovies),
+        loadDetails: fetchMovieDetails
+    )
+    .modelContainer(for: storedModelTypes, inMemory: true)
 }

@@ -69,3 +69,6 @@ build/
 
 # API keys
 Config/Secrets.xcconfig
+
+# Supabase secrets for supabase secrets set --env-file
+supabase/.env

@@ -117,10 +117,15 @@ private struct AppTabs: View {
     }
 
     private var searchScreen: some View {
-        SearchView(
-            viewModel: SearchViewModel(searchMovies: searchTMDBMovies),
-            loadDetails: loadDetails
-        )
+        let viewModel = SearchViewModel(searchMovies: searchTMDBMovies)
+        // Path A or B of lab 7, chosen with LOCAL_MODEL_URL in Config/Secrets.xcconfig.
+        let wishViewModel = WishSearchViewModel(
+            parseWish: chosenWishParser(),
+            searchByFilters: searchTMDBMoviesByFilters,
+            searchByText: searchTMDBMovies)
+        return SearchView(
+            viewModel: viewModel,
+            wishViewModel: wishViewModel, loadDetails: loadDetails)
     }
 
     /// Saved movies the account does not have yet, plus movies to remove from it.

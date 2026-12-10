@@ -35,3 +35,6 @@ let symbolNameWebsite = "safari"
 let symbolNameWalking = "figure.walk"
 let symbolNameDriving = "car.fill"
 let symbolNameDetails = "info.circle"
+
+// Lab 7: AI search.
+let symbolNameWish = "sparkles"

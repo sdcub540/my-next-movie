@@ -49,6 +49,51 @@ struct CloudSavedMovie: Codable, Equatable {
     }
 }
 
+// MARK: AI search
+
+/// Edge Function in supabase/functions/movie-filters.
+let supabaseFunctionMovieFilters = "movie-filters"
+
+/// The body the movie-filters function expects.
+struct MovieWishRequest: Encodable {
+    let wish: String
+}
+
+/// The `{"message": "..."}` the movie-filters function sends with an error.
+struct FunctionErrorAnswer: Decodable {
+    let message: String
+}
+
+/// Asks the movie-filters function, which asks a language model on OpenRouter.
+/// Only signed in users get an answer, at most 50 times a day.
+func parseWishWithAI(_ wish: String) async throws
+    -> MovieFilters
+{
+    let client = try await requireSupabaseClient()
+    let options = FunctionInvokeOptions(
+        body: MovieWishRequest(wish: wish))
+    do {
+        return try await client.functions.invoke(
+            supabaseFunctionMovieFilters, options: options)
+    } catch FunctionsError.httpError(let status, let data) {
+        throw SupabaseError(
+            message: functionErrorMessage(
+                statusCode: status, data: data))
+    }
+}
+
+/// The message of the function, like the daily limit, or the status code without one.
+func functionErrorMessage(statusCode: Int, data: Data) -> String {
+    let answer = try? JSONDecoder().decode(FunctionErrorAnswer.self, from: data)
+    let message = answer?.message ?? ""
+    if message.isEmpty {
+        return "The AI search failed with status \(statusCode)."
+    }
+    return message
+}
+
+// MARK: Client
+
 /// One client for the whole app, created with the first request.
 @MainActor
 private var supabaseClient: SupabaseClient?

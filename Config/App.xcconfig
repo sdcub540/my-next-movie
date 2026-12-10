@@ -29,6 +29,8 @@ ENABLE_USER_SCRIPT_SANDBOXING = NO
 TMDB_API_KEY =
 SUPABASE_URL =
 SUPABASE_ANON_KEY =
+// Lab 7, path B: http:/$()/127.0.0.1:8080 in Secrets.xcconfig. Empty means path A.
+LOCAL_MODEL_URL =
 
 #include? "Secrets.xcconfig"
 
